@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生学习平台</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #000 !important;
+        }
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            border: none;
+            transition: background-color 0.3s;
+        }
+        .tab.active {
+            background-color: #007bff;
+            color: white;
+        }
+        .tab-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .item h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .item p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .course-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .course-item h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .course-item p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .course-item button {
+            margin-top: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .course-item button:hover {
+            background-color: #218838;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .discussion-item, .assignment-item, .submission-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .discussion-item h4, .assignment-item h4, .submission-item h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .discussion-item small, .assignment-item p, .submission-item p {
+            color: #666;
+            margin: 5px 0;
+        }
+        .replies {
+            margin-top: 10px;
+            padding-left: 20px;
+            border-left: 2px solid #ddd;
+        }
+        .reply {
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+        .reply-form {
+            margin-top: 10px;
+        }
+        .reply-form textarea {
+            width: 100%;
+            height: 60px;
+            margin-bottom: 5px;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .question h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .question textarea {
+            width: 100%;
+            height: 80px;
+        }
+        #examSelector {
+            margin-bottom: 20px;
+        }
+        #examSelect {
+            width: auto;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .submission-form textarea {
+            height: 120px;
+            margin-bottom: 10px;
+        }
+        .course-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .course-section h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+        }
+        .material-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        .material-item p {
+            margin: 5px 0;
+            flex-grow: 1;
+        }
+    </style>
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>学生学习平台</h1>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('courses')">我的课程</button>
+                <button class="tab" onclick="showTab('messages')">消息</button>
+            <button class="tab" onclick="showTab('take_exam')">参加考试</button>
+            <button class="tab" onclick="showTab('grades')">我的成绩</button>
+            <button class="tab" onclick="showTab('my_submissions')">我的作业</button>
+            <button class="tab" onclick="showTab('evaluation')">课程评价</button>
+            <button class="tab" onclick="showTab('course_materials')">课程资料</button>
+            <button class="tab" onclick="showTab('feedback')">匿名意见</button>
+            <button class="tab" onclick="showTab('discussions')">讨论区</button>
+        </div>
+
+        <div id="courses" class="tab-content active">
+            <h3>我的课程</h3>
+            <div id="enrolledCourses">
+                <h4>已选课程</h4>
+                <div id="enrolledCoursesList"></div>
+            </div>
+            <div id="availableCourses">
+                <h4>可选课程</h4>
+                <div id="availableCoursesList"></div>
+            </div>
+        </div>
+
+        <div id="assignments" class="tab-content">
+            <h3>作业通知</h3>
+            <div id="assignmentsList"></div>
+        </div>
+
+        <div id="notices" class="tab-content">
+            <h3>系统通知</h3>
+            <div id="noticesList"></div>
+        </div>
+
+        <div id="exams" class="tab-content">
+            <h3>考试安排</h3>
+            <div id="examsList"></div>
+        </div>
+            <div id="messages" class="tab-content">
+                <h3>消息</h3>
+                <p>合并了考试、作业与系统通知，按时间排序展示。</p>
+                <div id="messagesList"></div>
+            </div>
+
+        <div id="grades" class="tab-content">
+            <h3>我的成绩</h3>
+            <div id="gradesList"></div>
+        </div>
+
+        <div id="evaluation" class="tab-content">
+            <h3>课程评价</h3>
+            <p>基于附录10的教学质量评价指标体系</p>
+            <form id="evaluationForm">
+                <div class="form-group">
+                    <label>选择课程:</label>
+                    <select id="courseId" required>
+                        <option value="">请选择要评价的课程</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>教师素质 (0-100)：</label>
+                    <input type="number" id="teacher_quality" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>教学态度 (0-100)：</label>
+                    <input type="number" id="teaching_attitude" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>教学内容 (0-100)：</label>
+                    <input type="number" id="teaching_content" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>教学方法 (0-100)：</label>
+                    <input type="number" id="teaching_method" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>教学效果 (0-100)：</label>
+                    <input type="number" id="teaching_effect" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                    <label>评价意见:</label>
+                    <textarea id="comments"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="isAnonymous" checked> 匿名评价
+                    </label>
+                </div>
+                <button type="submit">提交评价</button>
+            </form>
+            <div id="evaluationResult" class="message"></div>
+        </div>
+
+        <div id="course_materials" class="tab-content">
+            <h3>课程资料</h3>
+            <div id="courseMaterialsList"></div>
+        </div>
+
+        <div id="feedback" class="tab-content">
+            <h3>匿名意见</h3>
+            <p>您的意见将被匿名提交，帮助我们改进教学质量。</p>
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <label>意见内容:</label>
+                    <textarea id="feedbackContent" required placeholder="请详细描述您的意见和建议..."></textarea>
+                </div>
+                <button type="submit">提交意见</button>
+            </form>
+            <div id="feedbackMessage" class="message"></div>
+        </div>
+
+        <div id="take_exam" class="tab-content">
+            <h3>参加考试</h3>
+            <div id="examSelector">
+                <select id="examSelect">
+                    <option value="">选择考试</option>
+                </select>
+                <button onclick="startExam()" style="margin-left: 10px;">开始考试</button>
+            </div>
+            <div id="examContent" style="display: none;">
+                <h4 id="examTitle"></h4>
+                <div id="questionsContainer"></div>
+                <button onclick="submitExam()" style="margin-top: 20px;">提交考试</button>
+            </div>
+        </div>
+
+        <div id="my_submissions" class="tab-content">
+            <h3>我的作业</h3>
+            <div id="myAssignments">
+                <h4>可提交作业</h4>
+                <div id="availableAssignments"></div>
+            </div>
+            <div id="mySubmittedWork">
+                <h4>已提交作业</h4>
+                <div id="submittedAssignments"></div>
+            </div>
+        </div>
+
+        <div id="discussions" class="tab-content">
+            <h3>讨论区</h3>
+            <form id="discussionForm">
+                <div class="form-group">
+                    <label>讨论标题:</label>
+                    <input type="text" id="discussionTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>讨论内容:</label>
+                    <textarea id="discussionContent" required></textarea>
+                </div>
+                <button type="submit">发布讨论</button>
+            </form>
+            <div id="discussionMessage" class="message"></div>
+            <div id="discussionsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // 检查登录状态
+        window.onload = function() {
+            fetch('http://localhost:8000/current_user', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    window.location.href = 'index.html';
+                } else {
+                    currentUser = data;
+                    loadData();
+                }
+            })
+            .catch(() => {
+                window.location.href = 'index.html';
+            });
+        };
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelector(`button[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            // 当显示消息页时刷新消息
+            if(tabName === 'messages') loadMessages();
+        }
+
+        function logout() {
+            fetch('http://localhost:8000/logout', { 
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(() => {
+                window.location.href = 'index.html';
+            });
+        }
+
+        function showMessage(elementId, text, type) {
+            const messageDiv = document.getElementById(elementId);
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // 课程评价
+        document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const courseId = document.getElementById('courseId').value;
+            const scores = {
+                teacher_quality: parseFloat(document.getElementById('teacher_quality').value),
+                teaching_attitude: parseFloat(document.getElementById('teaching_attitude').value),
+                teaching_content: parseFloat(document.getElementById('teaching_content').value),
+                teaching_method: parseFloat(document.getElementById('teaching_method').value),
+                teaching_effect: parseFloat(document.getElementById('teaching_effect').value)
+            };
+            const comments = document.getElementById('comments').value;
+            const isAnonymous = document.getElementById('isAnonymous').checked;
+
+            fetch('http://localhost:8000/evaluations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ course_id: courseId, scores: scores, comments: comments, is_anonymous: isAnonymous })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showMessage('evaluationResult', data.error, 'error');
+                } else {
+                    showMessage('evaluationResult', '课程评价提交成功！', 'success');
+                    this.reset();
+                    document.getElementById('isAnonymous').checked = true; // 重置为默认匿名
+                }
+            })
+            .catch(() => showMessage('evaluationResult', '提交失败，请重试', 'error'));
+        });
+
+        // 讨论区
+        document.getElementById('discussionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('discussionTitle').value;
+            const content = document.getElementById('discussionContent').value;
+
+            fetch('http://localhost:8000/discussions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ title, content })
+            })
+            .then(response => response.json())
+            .then(data => {
+                    showMessage('discussionMessage', '讨论发布成功！', 'success');
+                loadDiscussions();
+                this.reset();
+            })
+            .catch(() => showMessage('discussionMessage', '提交失败，请重试', 'error'));
+        });
+
+        function loadData() {
+            loadCourses();
+            loadAvailableCourses();
+            loadMessages();
+            loadAssignments();
+            loadNotices();
+            loadExams();
+            loadGrades();
+            loadDiscussions();
+            loadExamList();
+            loadMyAssignments();
+            loadEvaluationCourses();
+            loadCourseMaterials();
+        }
+
+        function loadCourses() {
+            fetch('http://localhost:8000/courses', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('enrolledCoursesList');
+                container.innerHTML = '';
+
+                data.forEach(course => {
+                    const div = document.createElement('div');
+                    div.className = 'course-item';
+                    div.innerHTML = `
+                        <h4>${course.name}</h4>
+                        <p>${course.description}</p>
+                        <p><strong>教师:</strong> ${course.teacher_name}</p>
+                        <p><strong>课程安排:</strong> ${course.schedule || '未设置'}</p>
+                        <button onclick="dropCourse(${course.id})" style="background-color: #e74c3c;">退课</button>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function loadAvailableCourses() {
+            fetch('http://localhost:8000/available_courses', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('availableCoursesList');
+                container.innerHTML = '';
+
+                data.forEach(course => {
+                    const div = document.createElement('div');
+                    div.className = 'course-item';
+                    div.innerHTML = `
+                        <h4>${course.name}</h4>
+                        <p>${course.description}</p>
+                        <p><strong>教师:</strong> ${course.teacher_name}</p>
+                        <p><strong>课程安排:</strong> ${course.schedule || '未设置'}</p>
+                        <button onclick="enrollCourse(${course.id})">选课</button>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function enrollCourse(courseId) {
+            fetch(`http://localhost:8000/courses/${courseId}/enroll`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert('选课成功！');
+                    loadCourses();
+                    loadAvailableCourses();
+                }
+            })
+            .catch(() => alert('选课失败，请重试'));
+        }
+
+        function dropCourse(courseId) {
+            if (confirm('确定要退选此课程吗？')) {
+                fetch(`http://localhost:8000/courses/${courseId}/drop`, {
+                    method: 'POST',
+                    credentials: 'include'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        alert('退课成功！');
+                        loadCourses();
+                        loadAvailableCourses();
+                    }
+                })
+                .catch(() => alert('退课失败，请重试'));
+            }
+        }
+
+        function loadEvaluationCourses() {
+            fetch('http://localhost:8000/courses', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById('courseId');
+                select.innerHTML = '<option value="">请选择要评价的课程</option>';
+
+                data.forEach(course => {
+                    const option = document.createElement('option');
+                    option.value = course.id;
+                    option.textContent = `${course.name} (${course.teacher_name})`;
+                    select.appendChild(option);
+                });
+            })
+            .catch(() => console.error('加载评价课程列表失败'));
+        }
+
+        function loadCourseMaterials() {
+            fetch('http://localhost:8000/course_materials', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('courseMaterialsList');
+                container.innerHTML = '';
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p>暂无课程资料</p>';
+                    return;
+                }
+
+                // 按课程分组显示资料
+                const materialsByCourse = {};
+                data.forEach(material => {
+                    if (!materialsByCourse[material.course_name]) {
+                        materialsByCourse[material.course_name] = [];
+                    }
+                    materialsByCourse[material.course_name].push(material);
+                });
+
+                for (const courseName in materialsByCourse) {
+                    const courseDiv = document.createElement('div');
+                    courseDiv.className = 'course-section';
+                    courseDiv.innerHTML = `<h4>${courseName}</h4>`;
+
+                    materialsByCourse[courseName].forEach(material => {
+                        const materialDiv = document.createElement('div');
+                        materialDiv.className = 'material-item';
+                        materialDiv.innerHTML = `
+                            <p><strong>${material.filename}</strong></p>
+                            <p>上传时间: ${new Date(material.uploaded_at).toLocaleString()}</p>
+                            <button onclick="downloadMaterial(${material.id})">下载</button>
+                        `;
+                        courseDiv.appendChild(materialDiv);
+                    });
+
+                    container.appendChild(courseDiv);
+                }
+            })
+            .catch(() => {
+                document.getElementById('courseMaterialsList').innerHTML = '<p>加载课程资料失败</p>';
+            });
+        }
+
+        function downloadMaterial(materialId) {
+            window.open(`http://localhost:8000/course_materials/${materialId}/download`, '_blank');
+        }
+
+        function loadAssignments() {
+            fetch('http://localhost:8000/assignments', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('assignmentsList');
+                list.innerHTML = data.length ? '' : '<p>暂无作业通知</p>';
+                data.forEach(item => {
+                    list.innerHTML += `
+                        <div class="item">
+                            <h4>${item.title}</h4>
+                            <p>${item.content}</p>
+                            <p><strong>发布者:</strong> ${item.teacher_name}</p>
+                            <p><strong>发布时间:</strong> ${new Date(item.created_at).toLocaleString()}</p>
+                            ${item.due_date ? `<p><strong>截止时间:</strong> ${new Date(item.due_date).toLocaleString()}</p>` : ''}
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function loadNotices() {
+            fetch('http://localhost:8000/notices', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('noticesList');
+                list.innerHTML = data.length ? '' : '<p>暂无系统通知</p>';
+                data.forEach(item => {
+                    list.innerHTML += `
+                        <div class="item">
+                            <h4>${item.title}</h4>
+                            <p>${item.content}</p>
+                            <p><strong>发布者:</strong> ${item.teacher_name}</p>
+                            <p><strong>发布时间:</strong> ${new Date(item.created_at).toLocaleString()}</p>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function loadExams() {
+            fetch('/exams', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('examsList');
+                list.innerHTML = data.length ? '' : '<p>暂无考试安排</p>';
+                data.forEach(item => {
+                    list.innerHTML += `
+                        <div class="item">
+                            <h4>${item.title}</h4>
+                            <p>${item.content || ''}</p>
+                            <p><strong>发布者:</strong> ${item.teacher_name || ''}</p>
+                            <p><strong>发布时间:</strong> ${item.created_at ? new Date(item.created_at).toLocaleString() : ''}</p>
+                            ${item.exam_date ? `<p><strong>考试时间:</strong> ${new Date(item.exam_date).toLocaleString()}</p>` : ''}
+                        </div>
+                    `;
+                });
+            })
+            .catch(()=>{ document.getElementById('examsList').innerHTML = '<p>加载考试失败</p>'; });
+        }
+
+        // 新：合并消息（作业、考试、系统通知）并按时间排序
+        function loadMessages() {
+            Promise.all([
+                fetch('/assignments', { credentials: 'include' }).then(r => r.json()).catch(()=>[]),
+                fetch('/notices', { credentials: 'include' }).then(r => r.json()).catch(()=>[]),
+                fetch('/exams', { credentials: 'include' }).then(r => r.json()).catch(()=>[])
+            ]).then(([assignments, notices, exams]) => {
+                const msgs = [];
+                (assignments||[]).forEach(a=> msgs.push({type:'assignment', time: a.created_at || a.due_date || '', title: a.title, content: a.content, meta: a}));
+                (notices||[]).forEach(n=> msgs.push({type:'notice', time: n.created_at || '', title: n.title, content: n.content, meta: n}));
+                (exams||[]).forEach(e=> msgs.push({type:'exam', time: e.created_at || e.exam_date || '', title: e.title, content: e.content, meta: e}));
+                msgs.sort((a,b)=>{ try { return new Date(b.time) - new Date(a.time); } catch(e){ return 0 } });
+                const c = document.getElementById('messagesList');
+                if(!msgs.length) { c.innerHTML='<p>暂无消息</p>'; return }
+                c.innerHTML = '';
+                msgs.forEach(m=>{
+                    const d = document.createElement('div'); d.className='item';
+                    d.innerHTML = `<h4>${m.title} <small style="float:right">${m.type}</small></h4><p>${m.content||''}</p>`;
+                    if(m.type==='assignment') d.innerHTML += `<p><small>课程: ${m.meta.course_name||''} 截止: ${m.meta.due_date||''}</small></p>`;
+                    if(m.type==='exam') d.innerHTML += `<p><small>课程: ${m.meta.course_name||''} 考试时间: ${m.meta.exam_date||''}</small></p>`;
+                    c.appendChild(d);
+                });
+            }).catch(()=>{ document.getElementById('messagesList').innerHTML='<p>加载消息失败</p>'; });
+        }
+
+        function loadGrades() {
+            fetch('http://localhost:8000/grades', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('gradesList');
+                list.innerHTML = data.length ? '' : '<p>暂无成绩记录</p>';
+                data.forEach(item => {
+                    list.innerHTML += `
+                        <div class="item">
+                            <h4>${item.exam_title}</h4>
+                            <p><strong>成绩:</strong> ${item.score}</p>
+                            <p><strong>录入时间:</strong> ${new Date(item.created_at).toLocaleString()}</p>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function loadDiscussions() {
+            fetch('http://localhost:8000/discussions', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('discussionsList');
+                container.innerHTML = '';
+
+                data.forEach(discussion => {
+                    const div = document.createElement('div');
+                    div.className = 'discussion-item';
+                    div.innerHTML = `
+                        <h4>${discussion.title}</h4>
+                        <p>${discussion.content}</p>
+                        <small>发布者： ${discussion.author} | 时间: ${new Date(discussion.timestamp).toLocaleString()}</small>
+                        <div class="replies">
+                            ${discussion.replies ? discussion.replies.map(reply => `
+                                <div class="reply">
+                                    <p>${reply.content}</p>
+                                    <small>${reply.author} | ${new Date(reply.timestamp).toLocaleString()}</small>
+                                </div>
+                            `).join('') : ''}
+                        </div>
+                        <form class="reply-form" data-discussion-id="${discussion.id}">
+                            <textarea placeholder="回复内容" required></textarea>
+                            <button type="submit">回复</button>
+                        </form>
+                    `;
+                    container.appendChild(div);
+                });
+
+                // 添加回复事件监听
+                document.querySelectorAll('.reply-form').forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        const discussionId = this.getAttribute('data-discussion-id');
+                        const content = this.querySelector('textarea').value;
+
+                        fetch(`http://localhost:8000/discussions/${discussionId}/reply`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ content })
+                        })
+                        .then(response => response.json())
+                        .then(() => {
+                            loadDiscussions();
+                        })
+                        .catch(() => showMessage('discussionMessage', '回复失败，请重试', 'error'));
+                    });
+                });
+            });
+        }
+
+        function loadExamList() {
+            fetch('http://localhost:8000/exams', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById('examSelect');
+                select.innerHTML = '<option value="">选择考试</option>';
+                data.forEach(exam => {
+                    select.innerHTML += `<option value="${exam.id}">${exam.title}</option>`;
+                });
+            });
+        }
+
+        function startExam() {
+            const examId = document.getElementById('examSelect').value;
+            if (!examId) {
+                alert('请选择考试');
+                return;
+            }
+
+            fetch(`http://localhost:8000/exams/${examId}/questions`, { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('examSelector').style.display = 'none';
+                document.getElementById('examContent').style.display = 'block';
+                document.getElementById('examTitle').textContent = data.title;
+
+                const container = document.getElementById('questionsContainer');
+                container.innerHTML = '';
+
+                data.questions.forEach((question, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'question';
+                    div.innerHTML = `
+                        <h4>问题 ${index + 1}: ${question.question}</h4>
+                        <textarea id="answer_${question.id}" placeholder="请输入答案" required></textarea>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        function submitExam() {
+            const examId = document.getElementById('examSelect').value;
+            const answers = {};
+
+            document.querySelectorAll('.question textarea').forEach(textarea => {
+                const questionId = textarea.id.split('_')[1];
+                answers[questionId] = textarea.value;
+            });
+
+            fetch(`http://localhost:8000/exams/${examId}/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ answers })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('考试提交成功！');
+                document.getElementById('examSelector').style.display = 'block';
+                document.getElementById('examContent').style.display = 'none';
+                document.getElementById('examSelect').value = '';
+            })
+            .catch(() => alert('提交失败，请重试'));
+        }
+
+        function loadMyAssignments() {
+            // 加载可提交的作业
+            fetch('http://localhost:8000/assignments', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('availableAssignments');
+                container.innerHTML = '';
+
+                data.forEach(assignment => {
+                    const div = document.createElement('div');
+                    div.className = 'assignment-item';
+                    div.innerHTML = `
+                        <h4>${assignment.title}</h4>
+                        <p>${assignment.content}</p>
+                        <p><strong>截止时间:</strong> ${assignment.due_date ? new Date(assignment.due_date).toLocaleString() : '未设置'}</p>
+                        <form class="submission-form" data-assignment-id="${assignment.id}">
+                            <textarea placeholder="作业内容" required></textarea>
+                            <button type="submit">提交作业</button>
+                        </form>
+                    `;
+                    container.appendChild(div);
+                });
+
+                // 添加提交事件监听
+                document.querySelectorAll('.submission-form').forEach(form => {
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        const assignmentId = this.getAttribute('data-assignment-id');
+                        const content = this.querySelector('textarea').value;
+
+                        fetch('http://localhost:8000/assignment_submissions', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'include',
+                            body: JSON.stringify({ assignment_id: assignmentId, content })
+                        })
+                        .then(response => response.json())
+                        .then(() => {
+                            loadMyAssignments();
+                            alert('作业提交成功！');
+                        })
+                        .catch(() => alert('提交失败，请重试'));
+                    });
+                });
+            });
+
+            // 加载已提交的作业
+            fetch('http://localhost:8000/my_submissions', { credentials: 'include' })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('submittedAssignments');
+                container.innerHTML = '';
+
+                data.forEach(submission => {
+                    const div = document.createElement('div');
+                    div.className = 'submission-item';
+                    div.innerHTML = `
+                        <h4>${submission.assignment_title}</h4>
+                        <p>${submission.content}</p>
+                        <p><strong>提交时间:</strong> ${new Date(submission.submitted_at).toLocaleString()}</p>
+                        ${submission.grade ? `<p><strong>成绩:</strong> ${submission.grade}</p>` : '<p><strong>状态</strong> 待批改</p>'}
+                        ${submission.feedback ? `<p><strong>教师反馈:</strong> ${submission.feedback}</p>` : ''}
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>RBAC 管理</title>
+    <style>
+        body{font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin:20px auto;padding:10px}
+        h1{color:#333}
+        .panel{background:#fff;padding:15px;border-radius:6px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+        label{display:block;margin-top:8px}
+        input[type=text], textarea, select{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:4px}
+        button{margin-top:10px;padding:8px 12px;border-radius:4px;border:none;background:#007bff;color:#fff;cursor:pointer}
+        table{width:100%;border-collapse:collapse;margin-top:10px}
+        th,td{border:1px solid #eee;padding:8px;text-align:left}
+        .small{font-size:12px;color:#666}
+    </style>
+</head>
+<body>
+    <h1>权限管理 (RBAC)</h1>
+
+    <div class="panel" id="rolesPanel">
+        <h3>角色管理</h3>
+        <form id="roleForm">
+            <label>角色名称<input type="text" id="roleName" required></label>
+            <label>描述<input type="text" id="roleDesc"></label>
+            <label>权限 (逗号分隔，例如: manage_indicators, publish_reports)<input type="text" id="rolePerms"></label>
+            <button type="submit">创建角色</button>
+        </form>
+
+        <div id="rolesList"></div>
+    </div>
+
+    <div class="panel" id="assignPanel">
+        <h3>分配角色给用户</h3>
+        <label>用户<select id="userSelect"></select></label>
+        <div id="rolesCheckboxes" class="small"></div>
+        <button id="assignBtn">分配角色</button>
+    </div>
+
+    <div class="panel" id="auditPanel">
+        <h3>审计日志</h3>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <label>开始时间<input id="auditStart" type="datetime-local"></label>
+            <label>结束时间<input id="auditEnd" type="datetime-local"></label>
+            <label>每页<select id="auditPerPage"><option>10</option><option selected>20</option><option>50</option></select></label>
+            <button id="auditFilterBtn">筛选</button>
+            <div style="margin-left:auto">页面: <button id="auditPrev">«</button> <span id="auditPage">1</span> <button id="auditNext">»</button></div>
+        </div>
+        <div id="auditList" class="small"></div>
+    </div>
+
+    <div id="message" class="small" style="color:green"></div>
+
+    <script>
+        async function fetchJson(url, options={}){
+            options.credentials = 'include';
+            options.headers = Object.assign({'Content-Type':'application/json'}, options.headers||{});
+            const r = await fetch(url, options);
+            if(!r.ok){
+                let txt = await r.text();
+                try{ txt = JSON.parse(txt); txt = txt.message || JSON.stringify(txt); }catch(e){}
+                throw new Error(`请求失败: ${r.status} ${r.statusText} - ${txt}`);
+            }
+            return r.json();
+        }
+
+        async function loadRoles(){
+            const container = document.getElementById('rolesList');
+            container.innerHTML = '<p class="small">加载中…</p>';
+            try{
+                const roles = await fetchJson('/roles');
+                if(!roles.length) return container.innerHTML='<p class="small">暂无角色</p>';
+                let html = '<table><tr><th>ID</th><th>名称</th><th>描述</th><th>权限</th><th>操作</th></tr>';
+                roles.forEach(r=>{
+                    html += `<tr><td>${r.id}</td><td>${r.name}</td><td>${r.description||''}</td><td>${(r.permissions||[]).join(', ')}</td><td><button onclick="editRole(${r.id})">编辑</button> <button onclick="deleteRole(${r.id})">删除</button></td></tr>`;
+                });
+                html += '</table>';
+                container.innerHTML = html;
+                renderAssignCheckboxes(roles);
+                // Also refresh check state for current selected user
+                const sel = document.getElementById('userSelect');
+                if(sel && sel.value) showUserRoles(sel.value);
+            }catch(e){
+                container.innerHTML = `<p class="small" style="color:red">加载角色失败：${e.message}</p>`;
+            }
+        }
+
+        async function loadUsers(){
+            const select = document.getElementById('userSelect');
+            select.innerHTML = '<option>加载中…</option>';
+            try{
+                const users = await fetchJson('/users');
+                select.innerHTML = users.map(u=>`<option value="${u.id}">${u.name || u.username}</option>`).join('');
+                // show roles for selected
+                if(users.length) showUserRoles(users[0].id);
+            }catch(e){
+                select.innerHTML = '<option>加载用户失败</option>';
+            }
+        }
+
+        async function showUserRoles(userId){
+            try{
+                const users = await fetchJson('/users');
+                const u = users.find(x=>x.id===parseInt(userId));
+                const checks = document.querySelectorAll('#rolesCheckboxes input[type=checkbox]');
+                checks.forEach(c=> c.checked = u && (u.roles||[]).includes(parseInt(c.value)) );
+            }catch(e){
+                console.warn('无法获取用户角色', e);
+            }
+        }
+
+        function showMsg(t){ document.getElementById('message').textContent = t; setTimeout(()=>document.getElementById('message').textContent='',3000)}
+
+        document.getElementById('roleForm').addEventListener('submit', async function(e){
+            e.preventDefault();
+            const name = document.getElementById('roleName').value.trim();
+            const desc = document.getElementById('roleDesc').value.trim();
+            const perms = document.getElementById('rolePerms').value.split(',').map(s=>s.trim()).filter(Boolean);
+            if(!name){ showMsg('角色名称不能为空'); return; }
+            const btn = this.querySelector('button'); btn.disabled = true; btn.textContent='创建中…';
+            try{
+                await fetchJson('/roles', {method:'POST', body: JSON.stringify({name, description: desc, permissions: perms})});
+                showMsg('角色已创建');
+                this.reset();
+                await refreshAll();
+            }catch(e){ showMsg('创建失败: '+e.message); }
+            finally{ btn.disabled=false; btn.textContent='创建角色'; }
+        });
+
+        async function editRole(id){
+            const roles = await fetchJson('/roles');
+            const r = roles.find(x=>x.id===id);
+            if(!r) return;
+            const name = prompt('角色名称', r.name);
+            if(name===null) return;
+            const desc = prompt('描述', r.description||'');
+            const perms = prompt('权限(逗号分隔)', (r.permissions||[]).join(', '));
+            await fetchJson('/roles/'+id, {method:'PUT', body: JSON.stringify({name, description: desc, permissions: perms.split(',').map(s=>s.trim()).filter(Boolean)})});
+            showMsg('已更新');
+            await refreshAll();
+        }
+
+        async function deleteRole(id){
+            // require explicit confirmation by typing role name
+            const roles = await fetchJson('/roles');
+            const r = roles.find(x=>x.id===id);
+            if(!r){ showMsg('未找到角色'); return; }
+            const confirmTxt = prompt(`确定删除角色 "${r.name}" (ID: ${r.id})？\n请输入角色名称以确认删除：`);
+            if(confirmTxt === null) { showMsg('已取消'); return; }
+            if(confirmTxt.trim() !== r.name){ showMsg('名称不匹配，已取消'); return; }
+            try{
+                await fetchJson('/roles/'+id, {method:'DELETE'});
+                showMsg('已删除');
+                await refreshAll();
+            }catch(e){ showMsg('删除失败: '+e.message); }
+        }
+
+        async function refreshAll(){
+            await loadRoles();
+            await loadUsers();
+            await loadAuditLogs();
+        }
+
+        function renderAssignCheckboxes(roles){
+            const div = document.getElementById('rolesCheckboxes');
+            div.innerHTML = roles.map(r=>`<label><input type="checkbox" value="${r.id}"> ${r.name}</label>`).join('');
+        }
+
+        document.getElementById('assignBtn').addEventListener('click', async ()=>{
+            const uid = parseInt(document.getElementById('userSelect').value);
+            const checks = Array.from(document.querySelectorAll('#rolesCheckboxes input[type=checkbox]')).filter(i=>i.checked).map(i=>parseInt(i.value));
+            const btn = document.getElementById('assignBtn'); btn.disabled = true; btn.textContent='分配中…';
+            try{
+                await fetchJson(`/users/${uid}/roles`, {method:'PUT', body: JSON.stringify({roles: checks})});
+                showMsg('角色已分配');
+                await refreshAll();
+            }catch(e){
+                showMsg('分配失败: '+e.message);
+            }finally{ btn.disabled=false; btn.textContent='分配角色'; }
+        });
+
+        let auditState = { page: 1 };
+        async function loadAuditLogs(page=1){
+            const container = document.getElementById('auditList');
+            container.innerHTML = '<p class="small">加载中…</p>';
+            const per_page = parseInt(document.getElementById('auditPerPage').value) || 20;
+            const startVal = document.getElementById('auditStart').value;
+            const endVal = document.getElementById('auditEnd').value;
+            const params = new URLSearchParams({ page: page, per_page: per_page });
+            if(startVal) params.set('start_time', new Date(startVal).toISOString());
+            if(endVal) params.set('end_time', new Date(endVal).toISOString());
+            try{
+                const res = await fetchJson('/audit_logs?' + params.toString());
+                const logs = res.items || [];
+                if(!logs.length) return container.innerHTML = '<p class="small">暂无审计记录</p>';
+                container.innerHTML = '<table><tr><th>时间</th><th>用户</th><th>操作</th><th>路径</th></tr>' + logs.map(l=>`<tr><td>${new Date(l.time).toLocaleString()}</td><td>${l.username} (${l.user_id})</td><td>${l.permission} [${l.method}]</td><td>${l.path}</td></tr>`).join('') + '</table>';
+                auditState.page = res.page || 1;
+                document.getElementById('auditPage').textContent = `${auditState.page} / ${res.total_pages || 1}`;
+            }catch(e){
+                container.innerHTML = `<p class="small" style="color:red">加载审计记录失败：${e.message}</p>`;
+            }
+        }
+
+        document.getElementById('auditFilterBtn').addEventListener('click', ()=>{ auditState.page = 1; loadAuditLogs(1); });
+        document.getElementById('auditPrev').addEventListener('click', ()=>{ if(auditState.page>1){ auditState.page--; loadAuditLogs(auditState.page);} });
+        document.getElementById('auditNext').addEventListener('click', ()=>{ auditState.page++; loadAuditLogs(auditState.page); });
+
+        // 初始化
+        document.getElementById('userSelect').addEventListener('change', (e)=> showUserRoles(e.target.value));
+        (async ()=>{ await refreshAll(); setInterval(loadAuditLogs, 30_000); })();
+    </script>
+</body>
+</html>

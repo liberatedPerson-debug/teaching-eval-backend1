@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试</title>
+        <style>
+            body { color: #000 !important; }
+        </style>
+</head>
+<body>
+    <h1>API测试页面</h1>
+
+    <h2>测试登录</h2>
+    <button onclick="testLogin()">测试登录 (teacher1/123456)</button>
+    <div id="loginResult"></div>
+
+    <h2>测试获取当前用户</h2>
+    <button onclick="testCurrentUser()">获取当前用户</button>
+    <div id="currentUserResult"></div>
+
+    <h2>测试发布作业</h2>
+    <button onclick="testPublishAssignment()">发布测试作业</button>
+    <div id="publishResult"></div>
+
+    <h2>测试获取作业</h2>
+    <button onclick="testGetAssignments()">获取作业列表</button>
+    <div id="getAssignmentsResult"></div>
+
+    <script>
+        function testLogin() {
+            fetch('http://localhost:8000/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify({ username: 'teacher1', password: '123456' }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loginResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('loginResult').innerHTML = 'Error: ' + error;
+            });
+        }
+
+        function testCurrentUser() {
+            fetch('http://localhost:8000/current_user', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('currentUserResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('currentUserResult').innerHTML = 'Error: ' + error;
+            });
+        }
+
+        function testSession() {
+            fetch('http://localhost:8000/test_session', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('sessionResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('sessionResult').innerHTML = 'Error: ' + error;
+            });
+        }
+
+        function testPublishAssignment() {
+            fetch('http://localhost:8000/assignments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ 
+                    title: '测试作业', 
+                    content: '这是一个测试作业内�?,
+                    due_date: '2025-12-20T23:59:00'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('publishResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('publishResult').innerHTML = 'Error: ' + error;
+            });
+        }
+
+        function testGetAssignments() {
+            fetch('http://localhost:8000/assignments', {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('getAssignmentsResult').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                document.getElementById('getAssignmentsResult').innerHTML = 'Error: ' + error;
+            });
+        }
+    </script>
+</body>
+</html>

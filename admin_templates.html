@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>问卷模板管理</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin:20px auto;padding:10px; color: #000 !important}
+    .panel{background:#fff;padding:15px;border-radius:6px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+    label{display:block;margin-top:8px}
+    input[type=text], select, textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:4px}
+    button{margin-top:10px;padding:8px 12px;border-radius:4px;border:none;background:#007bff;color:#fff;cursor:pointer}
+    .question{border:1px dashed #ddd;padding:8px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <h1>问卷模板（可视化编辑）</h1>
+
+  <div class="panel">
+    <h3>创建 / 编辑模板</h3>
+    <label>模板名称<input id="tplName" type="text"></label>
+    <label>描述<input id="tplDesc" type="text"></label>
+    <div id="questions"></div>
+    <button id="addQuestion">添加题目</button>
+    <button id="saveTemplate">保存模板</button>
+  </div>
+
+  <div class="panel">
+    <h3>模板列表（含版本）</h3>
+    <div id="tplList"></div>
+  </div>
+
+  <script>
+    async function fetchJson(url, opts={}){ opts.credentials='include'; opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{}); const r=await fetch(url, opts); if(!r.ok){throw new Error(await r.text())} return r.json(); }
+
+    function makeQuestion(q){
+      const div = document.createElement('div'); div.className='question';
+      div.innerHTML = `
+        <label>题目类型<select class="qtype"><option value="rating">评分</option><option value="single">单选</option><option value="text">文本</option></select></label>
+        <label>题干<input class="qtext" type="text"></label>
+        <label>选项（逗号分隔, 单选时有效）<input class="qopts" type="text"></label>
+        <button class="remove">删除</button>
+      `;
+      div.querySelector('.remove').addEventListener('click', ()=>div.remove());
+      if(q){ div.querySelector('.qtype').value=q.type || 'rating'; div.querySelector('.qtext').value=q.q || ''; div.querySelector('.qopts').value=(q.options||[]).join(', '); }
+      return div;
+    }
+
+    document.getElementById('addQuestion').addEventListener('click', ()=>{ document.getElementById('questions').appendChild(makeQuestion()); });
+
+    document.getElementById('saveTemplate').addEventListener('click', async ()=>{
+      const name = document.getElementById('tplName').value.trim();
+      if(!name) return alert('请填写模板名称');
+      const questions = Array.from(document.querySelectorAll('.question')).map(d=>({ type: d.querySelector('.qtype').value, q: d.querySelector('.qtext').value, options: d.querySelector('.qopts').value.split(',').map(s=>s.trim()).filter(Boolean)}));
+      try{ const res = await fetchJson('/templates', {method:'POST', body: JSON.stringify({name, description: document.getElementById('tplDesc').value, questions})}); alert('模板已保存'); loadTemplates(); }catch(e){ alert('保存失败:'+e.message); }
+    });
+
+    async function loadTemplates(){ const tpls = await fetchJson('/templates'); const c = document.getElementById('tplList'); c.innerHTML=''; if(!tpls.length) c.innerHTML='<p>暂无模板</p>'; tpls.forEach(t=>{ const div=document.createElement('div'); div.innerHTML = `<strong>${t.name}</strong> (v${t.current_version||1}) - ${t.description||''} <button onclick="openTemplate(${t.id})">打开</button> <button onclick="viewVersions(${t.id})">版本</button> <button onclick="deleteTpl(${t.id})">删除</button>`; c.appendChild(div); }); }
+
+    async function openTemplate(id){ const t = await fetchJson('/templates/'+id); document.getElementById('tplName').value=t.name; document.getElementById('tplDesc').value=t.description; const qc = document.getElementById('questions'); qc.innerHTML=''; const cur = t.versions.find(v=>v.version===t.current_version)||t.versions[0]; cur.questions.forEach(q=>qc.appendChild(makeQuestion(q))); }
+    async function viewVersions(id){ const vs = await fetchJson(`/templates/${id}/versions`); alert('版本: '+vs.map(v=>v.version+'('+v.created_at+')').join('\n')); }
+    async function deleteTpl(id){ if(!confirm('确定删除？')) return; await fetchJson('/templates/'+id, {method:'DELETE'}); loadTemplates(); }
+
+    loadTemplates();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>评估报表与可视化</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;max-width:1200px;margin:20px auto;padding:10px}
+    .chart{width:100%;max-width:900px;margin:20px auto}
+    .controls{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <h1>评估报表（折线 / 柱状 / 雷达图）</h1>
+  <div class="controls">
+    <label>开始<input id="rStart" type="date"></label>
+    <label>结束<input id="rEnd" type="date"></label>
+    <label>分组<select id="rGroup"><option value="date">按天</option><option value="course">按课程</option></select></label>
+    <button id="runReport">运行</button>
+  </div>
+
+  <div class="chart"><canvas id="mainChart"></canvas></div>
+  <div id="drill" style="max-width:900px;margin:10px auto"></div>
+
+  <script>
+    let mainChart=null;
+    async function fetchJson(url, opts={}){ opts.credentials='include'; opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{}); const r=await fetch(url+(opts._qs||''), opts); if(!r.ok) throw new Error(await r.text()); return r.json(); }
+
+    document.getElementById('runReport').addEventListener('click', async ()=>{
+      const start = document.getElementById('rStart').value; const end=document.getElementById('rEnd').value; const group=document.getElementById('rGroup').value;
+      const qs = `?start_time=${start? new Date(start).toISOString():''}&end_time=${end? new Date(end).toISOString():''}&group_by=${group}`;
+      const res = await fetchJson('/reports/evaluations', {_qs:qs});
+      renderChart(res.items, group);
+    });
+
+    function renderChart(items, group){
+      const ctx = document.getElementById('mainChart').getContext('2d');
+      if(mainChart) mainChart.destroy();
+      if(group==='course'){
+        const labels = items.map(i=>i.course_name||i.course_id);
+        const data = items.map(i=>i.avg_score);
+        mainChart = new Chart(ctx, {type:'bar', data:{labels, datasets:[{label:'平均分', data}]}, options:{onClick: (evt, elements)=>{ if(elements.length){ const idx=elements[0].index; drillCourse(items[idx]); } }}});
+      }else{
+        const labels = items.map(i=>i.day);
+        const data = items.map(i=>i.avg_score);
+        mainChart = new Chart(ctx, {type:'line', data:{labels, datasets:[{label:'平均分', data}]}, options:{onClick:(evt, elements)=>{ if(elements.length){ const idx=elements[0].index; drillDay(items[idx]); }}}});
+      }
+    }
+
+    async function drillCourse(courseItem){
+      // fetch evaluations for course (simple filter)
+      const res = await fetchJson(`/reports/evaluations?group_by=date&start_time=&end_time=&course_id=${courseItem.course_id}`);
+      const html = `<h3>按天下钻 - ${courseItem.course_name}</h3><pre>${JSON.stringify(res, null, 2)}</pre>`;
+      document.getElementById('drill').innerHTML = html;
+    }
+
+    async function drillDay(dayItem){
+      const html = `<h3>按日下钻 - ${dayItem.day}</h3><pre>${JSON.stringify(dayItem, null, 2)}</pre>`;
+      document.getElementById('drill').innerHTML = html;
+    }
+  </script>
+</body>
+</html>

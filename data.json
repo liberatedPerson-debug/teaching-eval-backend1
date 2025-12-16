@@ -1,0 +1,712 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "teacher1",
+      "password": "pbkdf2:sha256:260000$yTbosoJPf7KdnQc5$d632e79712497e416c5cacb28dc62447ef805bc243410705a5b892017315fa6a",
+      "role": "teacher",
+      "name": "张老师",
+      "roles": [
+        14
+      ]
+    },
+    {
+      "id": 2,
+      "username": "student1",
+      "password": "pbkdf2:sha256:260000$h2treozdN2R4FYi0$617cbdb64e3f116c4c509b3eed7d5289c7c7d96f9e3e9846a318a8c18706a4fb",
+      "role": "student",
+      "name": "李学生",
+      "roles": [
+        "student"
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "id": 1,
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "title": "第一次作业",
+      "content": "请完成数学练习题1-10",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2024-01-15T10:00:00",
+      "due_date": "2024-01-20T23:59:59"
+    },
+    {
+      "id": 2,
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "title": "aaaaa",
+      "content": "aaaaa",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:20:56.937303",
+      "due_date": "2025-12-16T21:23"
+    },
+    {
+      "id": 3,
+      "course_id": 2,
+      "course_name": "测试课程",
+      "title": "课程作业",
+      "content": "完成课后练习",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:27:05.520012",
+      "due_date": "2024-12-20T23:59:59"
+    },
+    {
+      "id": 4,
+      "course_id": 3,
+      "course_name": "测试课程",
+      "title": "课程作业",
+      "content": "完成课后练习",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:27:59.766656",
+      "due_date": "2024-12-20T23:59:59"
+    }
+  ],
+  "notices": [
+    {
+      "id": 1,
+      "title": "系统维护通知",
+      "content": "本周日晚上8点进行系统维护",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2024-01-10T09:00:00"
+    },
+    {
+      "id": 2,
+      "title": "bbbb",
+      "content": "bbb",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:21:03.993737"
+    }
+  ],
+  "exams": [
+    {
+      "id": 1,
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "title": "期中考试",
+      "content": "数学期中考试，时间2小时",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2024-01-12T14:00:00",
+      "exam_date": "2024-01-25T09:00:00"
+    },
+    {
+      "id": 2,
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "title": "ccc",
+      "content": "ccc",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:21:12.077142",
+      "exam_date": ""
+    },
+    {
+      "id": 3,
+      "course_id": 2,
+      "course_name": "测试课程",
+      "title": "课程考试",
+      "content": "期中考试",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:27:09.625629",
+      "exam_date": "2024-12-25T09:00:00"
+    },
+    {
+      "id": 4,
+      "course_id": 3,
+      "course_name": "测试课程",
+      "title": "课程考试",
+      "content": "期中考试",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:28:03.871565",
+      "exam_date": "2024-12-25T09:00:00"
+    }
+  ],
+  "exam_questions": [
+    {
+      "id": 1,
+      "exam_id": 1,
+      "question": "1+1等于多少？",
+      "question_type": "text"
+    },
+    {
+      "id": 2,
+      "exam_id": 1,
+      "question": "请简述微积分的基本概念",
+      "question_type": "text"
+    },
+    {
+      "id": 3,
+      "exam_id": 1,
+      "question": "asdfsfdsafdas",
+      "options": [],
+      "correct_answer": "a",
+      "question_type": "multiple_choice",
+      "points": 1,
+      "created_by": 1
+    }
+  ],
+  "grades": [],
+  "evaluations": [
+    {
+      "id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "scores": {
+        "teacher_quality": 80,
+        "teaching_attitude": 80,
+        "teaching_content": 80,
+        "teaching_effect": 80,
+        "teaching_method": 80
+      },
+      "comments": "",
+      "is_anonymous": true,
+      "created_at": "2025-12-16T22:57:02.314574",
+      "task_id": null,
+      "duration": 60,
+      "is_valid": false,
+      "invalid_reason": "uniform_answers"
+    },
+    {
+      "id": 2,
+      "student_id": 2,
+      "student_name": "李学生",
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "scores": {
+        "teacher_quality": 50,
+        "teaching_attitude": 50,
+        "teaching_content": 50,
+        "teaching_effect": 50,
+        "teaching_method": 50
+      },
+      "comments": "",
+      "is_anonymous": true,
+      "created_at": "2025-12-16T22:57:02.370419",
+      "task_id": null,
+      "duration": 300,
+      "is_valid": false,
+      "invalid_reason": "uniform_answers"
+    },
+    {
+      "id": 3,
+      "student_id": 2,
+      "student_name": "李学生",
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "scores": {
+        "teacher_quality": 80,
+        "teaching_attitude": 80,
+        "teaching_content": 80,
+        "teaching_effect": 80,
+        "teaching_method": 80
+      },
+      "comments": "",
+      "is_anonymous": true,
+      "created_at": "2025-12-16T22:57:29.464616",
+      "task_id": null,
+      "duration": 60,
+      "is_valid": false,
+      "invalid_reason": "duration_too_short"
+    },
+    {
+      "id": 4,
+      "student_id": 2,
+      "student_name": "李学生",
+      "course_id": 1,
+      "course_name": "计算机基础数学",
+      "scores": {
+        "teacher_quality": 50,
+        "teaching_attitude": 50,
+        "teaching_content": 50,
+        "teaching_effect": 50,
+        "teaching_method": 50
+      },
+      "comments": "",
+      "is_anonymous": true,
+      "created_at": "2025-12-16T22:57:29.525166",
+      "task_id": null,
+      "duration": 300,
+      "is_valid": false,
+      "invalid_reason": "uniform_answers"
+    }
+  ],
+  "feedback": [],
+  "assignment_submissions": [
+    {
+      "id": 1,
+      "assignment_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "content": "测试作业内容",
+      "submitted_at": "2025-12-16T19:17:08.411631",
+      "status": "graded",
+      "grade": 55,
+      "comment": "55555555",
+      "graded_at": "2025-12-16T19:21:47.430595",
+      "graded_by": "张老师"
+    },
+    {
+      "id": 2,
+      "assignment_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "content": "测试作业内容",
+      "submitted_at": "2025-12-16T19:17:55.282984",
+      "status": "submitted",
+      "grade": null,
+      "comment": null
+    },
+    {
+      "id": 3,
+      "assignment_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "content": "测试作业内容",
+      "submitted_at": "2025-12-16T19:19:08.986888",
+      "status": "submitted",
+      "grade": null,
+      "comment": null
+    }
+  ],
+  "exam_answers": [
+    {
+      "id": 1,
+      "exam_id": 1,
+      "question_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "answer": "测试答案",
+      "submitted_at": "2025-12-16T19:18:01.415612"
+    },
+    {
+      "id": 2,
+      "exam_id": 1,
+      "question_id": 2,
+      "student_id": 2,
+      "student_name": "李学生",
+      "answer": "测试答案",
+      "submitted_at": "2025-12-16T19:18:01.415624"
+    },
+    {
+      "id": 3,
+      "exam_id": 1,
+      "question_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "answer": "测试答案",
+      "submitted_at": "2025-12-16T19:19:15.136326"
+    },
+    {
+      "id": 4,
+      "exam_id": 1,
+      "question_id": 2,
+      "student_id": 2,
+      "student_name": "李学生",
+      "answer": "测试答案",
+      "submitted_at": "2025-12-16T19:19:15.136336"
+    }
+  ],
+  "discussions": [
+    {
+      "id": 1,
+      "title": "测试讨论",
+      "content": "这是一个测试讨论内容",
+      "author_id": 2,
+      "author_name": "李学生",
+      "author_role": "student",
+      "created_at": "2025-12-16T19:17:14.571517",
+      "replies": []
+    },
+    {
+      "id": 2,
+      "title": "测试讨论",
+      "content": "这是一个测试讨论内容",
+      "author_id": 2,
+      "author_name": "李学生",
+      "author_role": "student",
+      "created_at": "2025-12-16T19:18:03.462808",
+      "replies": []
+    },
+    {
+      "id": 3,
+      "title": "测试讨论",
+      "content": "这是一个测试讨论内容",
+      "author_id": 2,
+      "author_name": "李学生",
+      "author_role": "student",
+      "created_at": "2025-12-16T19:19:17.187519",
+      "replies": []
+    },
+    {
+      "id": 4,
+      "title": "asdas",
+      "content": "asfdfadsa",
+      "author_id": 1,
+      "author_name": "张老师",
+      "author_role": "teacher",
+      "created_at": "2025-12-16T19:22:02.567726",
+      "replies": []
+    },
+    {
+      "id": 5,
+      "title": "123",
+      "content": "ertrvvs",
+      "author_id": 2,
+      "author_name": "李学生",
+      "author_role": "student",
+      "created_at": "2025-12-16T23:38:23.213219",
+      "replies": []
+    }
+  ],
+  "courses": [
+    {
+      "id": 1,
+      "name": "计算机基础数学",
+      "description": "计算机专业基础数学课程，包含离散数学、线性代数等内容",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2024-01-01T08:00:00",
+      "schedule": "周一 8:00-9:30, 周三 8:00-9:30"
+    },
+    {
+      "id": 2,
+      "name": "测试课程",
+      "description": "这是一个测试课程",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:26:53.213873",
+      "schedule": "周二 10:00-11:30"
+    },
+    {
+      "id": 3,
+      "name": "测试课程",
+      "description": "这是一个测试课程",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:27:47.467229",
+      "schedule": "周二 10:00-11:30"
+    },
+    {
+      "id": 4,
+      "name": "12",
+      "description": "lkj nbh",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T19:27:58.040707",
+      "schedule": ""
+    },
+    {
+      "id": 5,
+      "name": "???????",
+      "description": "????",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T22:46:28.291409",
+      "schedule": "?? 10:00-11:30"
+    },
+    {
+      "id": 6,
+      "name": "测试课程",
+      "description": "这是一个测试课程",
+      "teacher_id": 1,
+      "teacher_name": "张老师",
+      "created_at": "2025-12-16T23:53:21.487283",
+      "schedule": "周二 10:00-11:30"
+    }
+  ],
+  "course_enrollments": [
+    {
+      "id": 1,
+      "course_id": 1,
+      "student_id": 2,
+      "student_name": "李学生",
+      "enrolled_at": "2024-01-02T10:00:00"
+    },
+    {
+      "id": 2,
+      "course_id": 2,
+      "student_id": 2,
+      "student_name": "李学生",
+      "enrolled_at": "2025-12-16T19:27:01.417431"
+    },
+    {
+      "id": 3,
+      "course_id": 3,
+      "student_id": 2,
+      "student_name": "李学生",
+      "enrolled_at": "2025-12-16T19:27:55.662351"
+    },
+    {
+      "id": 4,
+      "course_id": 4,
+      "student_id": 2,
+      "student_name": "李学生",
+      "enrolled_at": "2025-12-16T23:30:32.667301"
+    },
+    {
+      "id": 5,
+      "course_id": 5,
+      "student_id": 2,
+      "student_name": "李学生",
+      "enrolled_at": "2025-12-16T23:53:50.312490"
+    }
+  ],
+  "course_materials": [],
+  "indicators": [
+    {
+      "id": 1,
+      "name": "互动性",
+      "description": "课堂互动",
+      "weight": 20.0
+    },
+    {
+      "id": 2,
+      "name": "互动性",
+      "description": "课堂互动",
+      "weight": 20.0
+    }
+  ],
+  "templates": [
+    {
+      "id": 1,
+      "name": "学生问卷",
+      "description": "",
+      "questions": [
+        {
+          "q": "是否认真",
+          "type": "rating"
+        }
+      ],
+      "created_at": "2025-12-16T22:57:01.997597"
+    },
+    {
+      "id": 2,
+      "name": "学生问卷",
+      "description": "",
+      "questions": [
+        {
+          "q": "是否认真",
+          "type": "rating"
+        }
+      ],
+      "created_at": "2025-12-16T22:57:29.171830"
+    }
+  ],
+  "evaluation_tasks": [
+    {
+      "id": 1,
+      "title": "期末评估",
+      "scope": "course",
+      "target_ids": [
+        1
+      ],
+      "templates_by_subject": {
+        "student": 1
+      },
+      "start_time": null,
+      "end_time": null,
+      "status": "scheduled",
+      "created_at": "2025-12-16T22:57:02.088091"
+    },
+    {
+      "id": 2,
+      "title": "期末评估",
+      "scope": "course",
+      "target_ids": [
+        1
+      ],
+      "templates_by_subject": {
+        "student": 1
+      },
+      "start_time": null,
+      "end_time": null,
+      "status": "scheduled",
+      "created_at": "2025-12-16T22:57:29.229762"
+    }
+  ],
+  "roles": [
+    {
+      "id": 1,
+      "name": "????",
+      "description": "??????",
+      "permissions": [
+        "view_reports"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "??A",
+      "description": "desc",
+      "permissions": [
+        "p1",
+        "p2"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "TestRole",
+      "description": "desc",
+      "permissions": [
+        "p1"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "TestRole",
+      "description": "desc",
+      "permissions": [
+        "p1"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "PaginRole",
+      "description": "for paging",
+      "permissions": [
+        "p1"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "PaginRole2",
+      "description": "for paging",
+      "permissions": [
+        "p1"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "ToDelete",
+      "description": "will delete",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "ToDelete2",
+      "description": "will delete",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "ToDelete",
+      "description": "will delete",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "ToDelete2",
+      "description": "will delete",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "LogRole1",
+      "description": "log1",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "LogRole2",
+      "description": "log2",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "LogRole2",
+      "description": "log2",
+      "permissions": [
+        "p"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "tester",
+      "description": "test role",
+      "permissions": [
+        "manage_indicators"
+      ]
+    }
+  ],
+  "audit_logs": [
+    {
+      "user_id": 1,
+      "username": "teacher1",
+      "permission": "roles.create",
+      "path": "/roles",
+      "method": "POST",
+      "time": "2025-12-16T23:14:40.751303"
+    },
+    {
+      "user_id": 1,
+      "username": "teacher1",
+      "permission": "roles.create",
+      "path": "/roles",
+      "method": "POST",
+      "time": "2025-12-16T23:14:40.856958"
+    },
+    {
+      "user_id": 1,
+      "username": "teacher1",
+      "permission": "roles.create",
+      "path": "/roles",
+      "method": "POST",
+      "time": "2025-12-16T23:14:49.045689"
+    },
+    {
+      "user_id": 1,
+      "username": "teacher1",
+      "permission": "roles.create",
+      "path": "/roles",
+      "method": "POST",
+      "time": "2025-12-16T23:14:49.150563"
+    },
+    {
+      "user_id": 1,
+      "username": "teacher1",
+      "permission": "roles.delete",
+      "path": "/roles/13",
+      "method": "DELETE",
+      "time": "2025-12-16T23:15:06.121077"
+    },
+    {
+      "user_id": null,
+      "username": "unknown",
+      "permission": "roles.create",
+      "path": "/roles",
+      "method": "POST",
+      "time": "2025-12-16T23:20:55.695311"
+    },
+    {
+      "user_id": null,
+      "username": "unknown",
+      "permission": "roles.assign",
+      "path": "/users/1/roles",
+      "method": "PUT",
+      "time": "2025-12-16T23:21:15.185833"
+    }
+  ]
+}
